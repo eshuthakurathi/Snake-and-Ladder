@@ -1,0 +1,66 @@
+body {
+  background-color: white;
+  color: black;
+  text-align: center;
+  font-family: Arial, sans-serif;
+}
+
+.board {
+  display: grid;
+  grid-template-columns: repeat(10, 1fr);
+  width: 300px;
+  height: 300px;
+  border: 3px solid black;
+  gap: 1px;
+  margin: 10px auto;
+  padding: 1px;
+}
+
+.cell {
+  width: 27px;
+  height: 27px;
+  border: 1px solid black;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+
+#controls {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-top: 10px;
+  width: 300px;
+  margin-inline: auto;
+}
+
+#turn {
+  flex: 1;
+  text-align: left;
+}
+
+#diceBox {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  flex: 1;
+}
+
+#rollBtn {
+  background-color: #4CAF50;        /* Green base */
+  color: white;
+  padding: 12px 20px;
+  font-size: 16px;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: transform 0.2s ease, background-color 0.2s ease;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+#rollBtn:hover {
+  background-color: #45a049;        /* Darker green on hover */
+  transform: scale(1.05);           /* Slight zoom effect */
+}
+
