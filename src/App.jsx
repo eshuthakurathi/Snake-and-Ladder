@@ -11,13 +11,47 @@ function Ladder({from,to}){const a=point(from),b=point(to),dx=b.x-a.x,dy=b.y-a.y
 export default function App(){
  const numbers=useMemo(boardNumbers,[]);
  const [players,setPlayers]=useState([{name:"Player 1",position:0,sixes:0},{name:"Player 2",position:0,sixes:0}]);
+ const [displayPositions,setDisplayPositions]=useState([0,0]);
  const [current,setCurrent]=useState(0),[lastRoll,setLastRoll]=useState(null),[rolling,setRolling]=useState(false),[winner,setWinner]=useState(null),[message,setMessage]=useState("Player 1 starts. Roll the dice!");
- function rollDice(){if(winner||rolling)return;setRolling(true);const roll=Math.floor(Math.random()*6)+1;window.setTimeout(()=>{setLastRoll(roll);const next=players.map(p=>({...p})),p=next[current];p.sixes=roll===6?p.sixes+1:0;
- if(p.sixes>=3){p.sixes=0;setMessage("Three sixes! Turn skipped.");setCurrent(1-current)}
- else if(p.position+roll>100){setMessage("You need an exact roll to reach 100.");if(roll!==6)setCurrent(1-current)}
- else{const landed=p.position+roll;p.position=SNAKES[landed]||LADDERS[landed]||landed;if(SNAKES[landed])setMessage("🐍 Snake bite! Slid from "+landed+" to "+p.position+".");else if(LADDERS[landed])setMessage("🪜 Ladder climb! Up from "+landed+" to "+p.position+".");else setMessage(p.name+" moved to "+p.position+(roll===6?" — six! Roll again.":"."));if(p.position===100){setWinner(p.name);setMessage(p.name+" reached 100. Victory!")}else if(roll!==6)setCurrent(1-current)}
- setPlayers(next);setRolling(false)},650)}
- function restart(){setPlayers([{name:"Player 1",position:0,sixes:0},{name:"Player 2",position:0,sixes:0}]);setCurrent(0);setLastRoll(null);setWinner(null);setRolling(false);setMessage("Player 1 starts. Roll the dice!")}
+ function rollDice(){
+  if(winner||rolling)return;
+  setRolling(true);
+  const roll=Math.floor(Math.random()*6)+1;
+  window.setTimeout(async()=>{
+   setLastRoll(roll);
+   const next=players.map(p=>({...p}));
+   const p=next[current];
+   p.sixes=roll===6?p.sixes+1:0;
+   if(p.sixes>=3){
+    p.sixes=0;setMessage("Three sixes! Turn skipped.");setCurrent(1-current);
+   }else if(p.position+roll>100){
+    setMessage("You need an exact roll to reach 100.");
+    if(roll!==6)setCurrent(1-current);
+   }else{
+    const from=p.position,landed=from+roll;
+    const destination=SNAKES[landed]||LADDERS[landed]||landed;
+    const path=[];
+    for(let square=from+1;square<=landed;square++)path.push(square);
+    if(destination!==landed){
+     const direction=destination>landed?1:-1;
+     for(let square=landed+direction;direction>0?square<=destination:square>=destination;square+=direction)path.push(square);
+    }
+    for(const square of path){
+     await new Promise(resolve=>window.setTimeout(resolve,190));
+     setDisplayPositions(old=>old.map((value,index)=>index===current?square:value));
+    }
+    p.position=destination;
+    if(SNAKES[landed])setMessage("🐍 Snake bite! Slid step by step from "+landed+" to "+destination+".");
+    else if(LADDERS[landed])setMessage("🪜 Ladder climb! Stepped up from "+landed+" to "+destination+".");
+    else setMessage(p.name+" moved to "+destination+(roll===6?" — six! Roll again.":"."));
+    if(destination===100){setWinner(p.name);setMessage(p.name+" reached 100. Victory!")}
+    else if(roll!==6)setCurrent(1-current);
+   }
+   setPlayers(next);
+   setRolling(false);
+  },650);
+ }
+ function restart(){setPlayers([{name:"Player 1",position:0,sixes:0},{name:"Player 2",position:0,sixes:0}]);setDisplayPositions([0,0]);setCurrent(0);setLastRoll(null);setWinner(null);setRolling(false);setMessage("Player 1 starts. Roll the dice!")}
  return <main className="game-shell">
  <header className="topbar"><div className="brand"><span className="brand-mark">S<span>&amp;</span>L</span><span>BOARD<br/>CLUB</span></div><div className="live-tag"><i/> LOCAL MULTIPLAYER <span className="divider">/</span> FIRST TO 100</div></header>
  <section className="game-layout"><div className="board-column">
@@ -25,7 +59,7 @@ export default function App(){
  <div className="board-frame"><div className="board" aria-label="Snakes and ladders board">
  {numbers.map(n=><div key={n} className={"cell "+(Object.hasOwn(SNAKES,n)?"snake-cell":Object.hasOwn(LADDERS,n)?"ladder-cell":n%2?"cell-a":"cell-b")}><span>{n}</span>{n===1&&<b className="start-flag">START</b>}{n===100&&<b className="finish-flag">FINISH</b>}</div>)}
  <svg className="board-lines" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">{Object.entries(LADDERS).map(([a,b])=><Ladder key={a} from={+a} to={b}/>)}{Object.entries(SNAKES).map(([a,b],i)=><Snake key={a} from={+a} to={b} index={i}/>)}</svg>
- {players.map((p,i)=>p.position>0&&<div key={i} className="piece" style={{left:point(p.position).x+"%",top:point(p.position).y+"%",background:COLORS[i],zIndex:10+i}}><span>{i+1}</span></div>)}
+ {players.map((p,i)=>displayPositions[i]>0&&<div key={i} className="piece" style={{left:point(displayPositions[i]).x+"%",top:point(displayPositions[i]).y+"%",background:COLORS[i],zIndex:10+i}}><span>{i+1}</span></div>)}
  </div></div>
  <div className="board-legend"><span><i className="legend-snake"/> SNAKE <small>slides down</small></span><span><i className="legend-ladder"/> LADDER <small>climbs up</small></span><span className="legend-note">EXACT 100 TO WIN</span></div>
  </div><aside className="control-column">
