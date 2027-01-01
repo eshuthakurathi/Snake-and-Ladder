@@ -6,6 +6,27 @@ const LADDERS={2:23,8:34,20:41,27:56,36:57,51:72,71:91,80:99};
 const FACES=["⚀","⚁","⚂","⚃","⚄","⚅"], COLORS=["#ff6b65","#55a7ff"];
 function boardNumbers(){const a=[];for(let r=9;r>=0;r--)for(let c=0;c<10;c++)a.push(r%2===0?r*10+c+1:r*10+10-c);return a}
 function point(n){const r=Math.floor((n-1)/10),o=(n-1)%10,c=r%2===0?o:9-o;return{x:c*10+5,y:95-r*10}}
+function nearestSquare(x,y,exclude){
+ let best=exclude,bestDistance=Infinity;
+ for(let n=1;n<=100;n++){if(n===exclude)continue;const p=point(n),d=(p.x-x)**2+(p.y-y)**2;if(d<bestDistance){bestDistance=d;best=n}}
+ return best;
+}
+function routeCheckpoints(from,to,type,index=0){
+ const a=point(from),b=point(to),steps=type==="ladder"?4:6,points=[];
+ for(let i=1;i<=steps;i++){
+  const t=i/steps;let x,y;
+  if(type==="ladder"){x=a.x+(b.x-a.x)*t;y=a.y+(b.y-a.y)*t}
+  else{
+   const bend=(index%2?1:-1)*(9+index%3*3);
+   const x1=a.x+bend,y1=a.y+(b.y-a.y)*.28,x2=b.x-bend,y2=b.y-(b.y-a.y)*.28,u=1-t;
+   x=u*u*u*a.x+3*u*u*t*x1+3*u*t*t*x2+t*t*t*b.x;
+   y=u*u*u*a.y+3*u*u*t*y1+3*u*t*t*y2+t*t*t*b.y;
+  }
+  const square=i===steps?to:nearestSquare(x,y,points.length?points[points.length-1]:from);
+  if(square!==(points.length?points[points.length-1]:from))points.push(square);
+ }
+ return points;
+}
 function Snake({from,to,index}){const a=point(from),b=point(to),bend=(index%2?1:-1)*(9+index%3*3),d="M "+a.x+" "+a.y+" C "+(a.x+bend)+" "+(a.y+(b.y-a.y)*.28)+", "+(b.x-bend)+" "+(b.y-(b.y-a.y)*.28)+", "+b.x+" "+b.y;return <g className="snake-art"><path d={d} fill="none" stroke="#9d3e48" strokeWidth="3.8" strokeLinecap="round" opacity=".2"/><path d={d} fill="none" stroke="#e75d62" strokeWidth="2.2" strokeLinecap="round" strokeDasharray="2 1.2"/><circle cx={a.x} cy={a.y} r="2.5" fill="#ef696a" stroke="#7f2636" strokeWidth=".6"/><circle cx={a.x-.8} cy={a.y-.5} r=".38" fill="white"/><circle cx={a.x+.8} cy={a.y-.5} r=".38" fill="white"/></g>}
 function Ladder({from,to}){const a=point(from),b=point(to),dx=b.x-a.x,dy=b.y-a.y,len=Math.hypot(dx,dy),ox=-dy/len*1.2,oy=dx/len*1.2;return <g className="ladder-art"><line x1={a.x+ox} y1={a.y+oy} x2={b.x+ox} y2={b.y+oy} stroke="#477c42" strokeWidth="1.3"/><line x1={a.x-ox} y1={a.y-oy} x2={b.x-ox} y2={b.y-oy} stroke="#477c42" strokeWidth="1.3"/>{Array.from({length:7},(_,i)=>{const t=(i+1)/8;return <line key={i} x1={a.x+ox+dx*t} y1={a.y+oy+dy*t} x2={a.x-ox+dx*t} y2={a.y-oy+dy*t} stroke="#6da85a" strokeWidth=".9"/>})}</g>}
 export default function App(){
@@ -31,14 +52,15 @@ export default function App(){
     const from=p.position,landed=from+roll;
     const destination=SNAKES[landed]||LADDERS[landed]||landed;
     const path=[];
-    for(let square=from+1;square<=landed;square++)path.push(square);
+    for(let square=from+1;square<=landed;square++)path.push({square,kind:"roll"});
     if(destination!==landed){
-     const direction=destination>landed?1:-1;
-     for(let square=landed+direction;direction>0?square<=destination:square>=destination;square+=direction)path.push(square);
+     const route=routeCheckpoints(landed,destination,SNAKES[landed]?"snake":"ladder",Object.keys(SNAKES).indexOf(String(landed)));
+     for(const square of route)path.push({square,kind:SNAKES[landed]?"snake":"ladder"});
     }
-    for(const square of path){
-     await new Promise(resolve=>window.setTimeout(resolve,190));
-     setDisplayPositions(old=>old.map((value,index)=>index===current?square:value));
+    for(const step of path){
+     setDisplayPositions(old=>old.map((value,index)=>index===current?step.square:value));
+     setMessage(step.kind==="ladder"?"🪜 Climbing the ladder…":step.kind==="snake"?"🐍 Sliding down the snake…":"Moving to square "+step.square+"…");
+     await new Promise(resolve=>window.setTimeout(resolve,step.kind==="roll"?390:560));
     }
     p.position=destination;
     if(SNAKES[landed])setMessage("🐍 Snake bite! Slid step by step from "+landed+" to "+destination+".");
