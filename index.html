@@ -3,26 +3,74 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Snake and Ladder</title>
-  <link rel="stylesheet" href="style.css"> 
+  <meta name="theme-color" content="#101827">
+  <meta name="description" content="A two-player Snakes and Ladders board game.">
+  <title>Snakes &amp; Ladders — Board Game</title>
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <h1>Snake and Ladder Game</h1>
+  <main class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="Snakes and Ladders home">
+        <span class="brand-mark">S<span>&amp;</span>L</span>
+        <span>BOARD<br>CLUB</span>
+      </a>
+      <div class="topbar-note"><span class="live-dot"></span> LOCAL MULTIPLAYER</div>
+    </header>
 
-  <div class="board" id="board"></div>
-  
-  <div id="controls">
-    <p id="turn">Turn: Player 1</p>
-    <div class="tokens">
-      <div class="token player1"></div>
-      <div class="token player2"></div>
-    </div>
-    <div id="diceBox">
-      <p id="dice">Dice: 🎲</p>
-      <button id="rollBtn" onclick="rollDice()">Roll 🎲</button>
-    </div>
-  </div>
+    <section class="intro">
+      <p class="eyebrow">THE CLASSIC RACE</p>
+      <h1>Snakes <span>&amp;</span> Ladders</h1>
+      <p class="subtitle">Roll the dice. Climb the ladders. Avoid the snakes.</p>
+    </section>
 
+    <section class="game-layout" aria-label="Snakes and Ladders game">
+      <div class="board-panel">
+        <div class="board-heading">
+          <div><span class="eyebrow">GAME BOARD</span><h2>Race to 100</h2></div>
+          <span class="board-tag">10 × 10</span>
+        </div>
+        <div class="board-wrap">
+          <div id="board" class="board" role="grid" aria-label="100-square game board"></div>
+          <div class="board-watermark" aria-hidden="true">100</div>
+        </div>
+        <div class="board-legend">
+          <span><i class="legend-dot snake-dot"></i> Snake — slide down</span>
+          <span><i class="legend-dot ladder-dot"></i> Ladder — climb up</span>
+        </div>
+      </div>
+
+      <aside class="side-panel">
+        <div class="status-card">
+          <div class="card-topline"><span class="eyebrow">CURRENT TURN</span><span class="turn-pulse"></span></div>
+          <div id="turn" class="turn-name">Player 1</div>
+          <p id="message" class="message" aria-live="polite">Player 1 rolls first. Good luck!</p>
+          <div class="player-list">
+            <div class="player-row active" id="player1Card">
+              <span class="player-avatar avatar-one">1</span>
+              <span class="player-meta"><strong>Player 1</strong><small id="position1">Starting square</small></span>
+              <span class="player-position" id="score1">0</span>
+            </div>
+            <div class="player-row" id="player2Card">
+              <span class="player-avatar avatar-two">2</span>
+              <span class="player-meta"><strong>Player 2</strong><small id="position2">Starting square</small></span>
+              <span class="player-position" id="score2">0</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="dice-card">
+          <div class="dice-head"><span class="eyebrow">YOUR MOVE</span><span class="dice-hint">1–6</span></div>
+          <div id="dice" class="dice" aria-label="Dice not rolled">🎲</div>
+          <p id="diceResult" class="dice-result">Ready when you are</p>
+          <button id="rollBtn" class="roll-button" type="button"><span>Roll dice</span><span aria-hidden="true">↗</span></button>
+          <button id="restartBtn" class="restart-button" type="button">↻ &nbsp; Restart game</button>
+        </div>
+        <p class="rules-note"><strong>Quick rule:</strong> Reach exactly 100 to win. Rolling a 6 gives you another turn. Three consecutive sixes make you miss that turn.</p>
+      </aside>
+    </section>
+    <footer>MADE FOR TWO PLAYERS <span>•</span> TAKE YOUR SHOT</footer>
+  </main>
   <script src="script.js"></script>
 </body>
 </html>
