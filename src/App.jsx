@@ -32,23 +32,26 @@ export default function App() {
     window.setTimeout(() => {
       const roll = Math.floor(Math.random() * 6) + 1;
       setLastRoll(roll);
-      setPlayers((previous) => {
-        const next = previous.map((player) => ({ ...player }));
-        const player = next[current];
+      const next = players.map((player) => ({ ...player }));
+      const player = next[current];
         player.sixes = roll === 6 ? player.sixes + 1 : 0;
 
         if (player.sixes === 3) {
           player.sixes = 0;
           setMessage(`${player.name} rolled three sixes in a row and misses the turn.`);
           setCurrent((value) => 1 - value);
-          return next;
+          setPlayers(next);
+          setRolling(false);
+          return;
         }
 
         const target = player.position + roll;
         if (target > 100) {
           setMessage(`${player.name} needs an exact roll to reach 100.`);
           if (roll !== 6) setCurrent((value) => 1 - value);
-          return next;
+          setPlayers(next);
+          setRolling(false);
+          return;
         }
 
         player.position = target;
@@ -68,8 +71,7 @@ export default function App() {
           setMessage(roll === 6 ? `${status} Rolled a 6 — roll again!` : status);
           if (roll !== 6) setCurrent((value) => 1 - value);
         }
-        return next;
-      });
+      setPlayers(next);
       setRolling(false);
     }, 350);
   }
