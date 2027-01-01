@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { flushSync } from "react-dom";
 import { RotateCcw, Trophy, Zap } from "lucide-react";
 
 const SNAKES={98:28,95:24,92:51,83:19,73:1,64:36,58:40,46:25,32:10};
@@ -58,9 +59,9 @@ export default function App(){
      for(const square of route)path.push({square,kind:SNAKES[landed]?"snake":"ladder"});
     }
     for(const step of path){
-     setDisplayPositions(old=>old.map((value,index)=>index===current?step.square:value));
+     flushSync(()=>setDisplayPositions(old=>old.map((value,index)=>index===current?step.square:value)));
      setMessage(step.kind==="ladder"?"🪜 Climbing the ladder…":step.kind==="snake"?"🐍 Sliding down the snake…":"Moving to square "+step.square+"…");
-     await new Promise(resolve=>window.setTimeout(resolve,step.kind==="roll"?390:560));
+     await new Promise(resolve=>window.setTimeout(resolve,step.kind==="roll"?650:850));
     }
     p.position=destination;
     if(SNAKES[landed])setMessage("🐍 Snake bite! Slid step by step from "+landed+" to "+destination+".");
