@@ -1,10 +1,11 @@
 import { useMemo, useState } from "react";
 import { flushSync } from "react-dom";
-import { RotateCcw, Trophy, Zap } from "lucide-react";
+import { RotateCcw, Trophy, Zap, Palette, Shuffle } from "lucide-react";
 
 const SNAKES={98:28,95:24,92:51,83:19,73:1,64:36,58:40,46:25,32:10};
 const LADDERS={2:23,8:34,20:41,27:56,36:57,51:72,71:91,80:99};
 const FACES=["⚀","⚁","⚂","⚃","⚄","⚅"], COLORS=["#ff6b65","#55a7ff"];
+const THEMES=["midnight","aurora","sunset","arcade","forest"];
 function boardNumbers(){const a=[];for(let r=9;r>=0;r--)for(let c=0;c<10;c++)a.push(r%2===0?r*10+c+1:r*10+10-c);return a}
 function point(n){const r=Math.floor((n-1)/10),o=(n-1)%10,c=r%2===0?o:9-o;return{x:c*10+5,y:95-r*10}}
 function nearestSquare(x,y,exclude){
@@ -35,6 +36,8 @@ export default function App(){
  const [players,setPlayers]=useState([{name:"Player 1",position:0,sixes:0},{name:"Player 2",position:0,sixes:0}]);
  const [displayPositions,setDisplayPositions]=useState([0,0]);
  const [current,setCurrent]=useState(0),[lastRoll,setLastRoll]=useState(null),[rolling,setRolling]=useState(false),[winner,setWinner]=useState(null),[message,setMessage]=useState("Player 1 starts. Roll the dice!");
+ const [theme,setTheme]=useState(0);
+ function changeTheme(){setTheme(old=>(old+1+Math.floor(Math.random()*(THEMES.length-1)))%THEMES.length)}
  function rollDice(){
   if(winner||rolling)return;
   setRolling(true);
@@ -75,8 +78,8 @@ export default function App(){
   },650);
  }
  function restart(){setPlayers([{name:"Player 1",position:0,sixes:0},{name:"Player 2",position:0,sixes:0}]);setDisplayPositions([0,0]);setCurrent(0);setLastRoll(null);setWinner(null);setRolling(false);setMessage("Player 1 starts. Roll the dice!")}
- return <main className="game-shell">
- <header className="topbar"><div className="brand"><span className="brand-mark">S<span>&amp;</span>L</span><span>BOARD<br/>CLUB</span></div><div className="live-tag"><i/> LOCAL MULTIPLAYER <span className="divider">/</span> FIRST TO 100</div></header>
+ return <main className={"game-shell theme-"+THEMES[theme]}>
+ <header className="topbar"><div className="brand"><span className="brand-mark">S<span>&amp;</span>L</span><span>BOARD<br/>CLUB</span></div><div className="header-actions"><button className="theme-button" onClick={changeTheme} title="Change game background"><Palette size={15}/> <span>CHANGE VIBE</span> <Shuffle size={13}/></button><div className="live-tag"><i/> LOCAL MULTIPLAYER <span className="divider">/</span> FIRST TO 100</div></div></header>
  <section className="game-layout"><div className="board-column">
  <div className="board-heading"><div><span className="eyebrow">THE CLASSIC RACE</span><h1>Snakes <em>&amp;</em> Ladders</h1><p>Climb high. Don't get bitten.</p></div><div className="board-chip">10 × 10 <span>BOARD</span></div></div>
  <div className="board-frame"><div className="board" aria-label="Snakes and ladders board">
